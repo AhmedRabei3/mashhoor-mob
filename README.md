@@ -48,6 +48,44 @@ To learn more about developing your project with Expo, look at the following res
 - [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
 - [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
 
+## Mobile Auth + NextAuth (JWT)
+
+This app is configured to authenticate mobile users against the same identity system used by the web app.
+
+### Current mobile auth endpoints
+
+- `POST /api/auth/mobile/sign-in/email`
+- `POST /api/auth/mobile/sign-up/email`
+- `POST /api/auth/mobile/sign-in/google` (expects Google `idToken`)
+- `GET /api/auth/mobile/session`
+- `POST /api/auth/mobile/sign-out`
+
+The mobile app stores only the mobile session object and sends:
+
+- `Authorization: Bearer <access_token>`
+- `X-Client: mashhoor-mobile`
+- `X-Client-Version: 1`
+
+### Why this is the right bridge
+
+- Web keeps using NextAuth with JWT strategy and Google provider.
+- Mobile performs Google sign-in via Expo AuthSession, then exchanges Google `idToken` at `/auth/mobile/sign-in/google`.
+- Backend verifies token, finds/creates the same user record used by web login, then returns mobile bearer token.
+
+This guarantees account parity: users can sign up on web and log into mobile (and vice versa) with the same account identity.
+
+### Environment variables (mobile)
+
+Create `.env` from `.env.example` and set:
+
+- `EXPO_PUBLIC_API_URL`
+- `EXPO_PUBLIC_AUTH_BRIDGE_URL`
+- `EXPO_PUBLIC_AUTH_REQUIRE_BRIDGE`
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`
+- `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
+- `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` (optional if you use OAuth fallback)
+- `EXPO_PUBLIC_GOOGLE_OAUTH_CLIENT_ID` (fallback for Expo/dev and Android if missing dedicated Android client)
+
 ## Join the community
 
 Join our community of developers creating universal apps.
